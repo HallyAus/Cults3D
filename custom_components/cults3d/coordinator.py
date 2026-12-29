@@ -428,13 +428,21 @@ class Cults3DCoordinator(DataUpdateCoordinator[Cults3DData]):
                 _LOGGER.info("No sales data available (myself query returned null)")
                 return 0.0, 0, 0.0, 0, False
 
-            sales_batch = myself_data.get("salesBatch", {})
+            sales_batch = myself_data.get("salesBatch")
+            if not isinstance(sales_batch, dict):
+                return 0.0, 0, 0.0, 0, False
 
-            # Total count from salesBatch.total (accurate for ALL sales)
-            total_sales_count = sales_batch.get("total", 0) or 0
+            # Only an explicit count and result list establish a valid batch.
+            total_sales_count = sales_batch.get("total")
+            results = sales_batch.get("results")
+            if (
+                type(total_sales_count) is not int
+                or total_sales_count < 0
+                or not isinstance(results, list)
+            ):
+                return 0.0, 0, 0.0, 0, False
 
             # Process sales results (limited to 100 most recent)
-            results = sales_batch.get("results", [])
             for sale in results:
                 income_data = sale.get("income", {})
                 income_value = float(income_data.get("value", 0) or 0) if income_data else 0.0
