@@ -39,6 +39,7 @@ class Cults3DSensorEntityDescription(SensorEntityDescription):
     """Describes a Cults3D sensor entity."""
 
     value_fn: Callable[[Cults3DData], Any]
+    requires_sales: bool = False
     extra_attrs_fn: Callable[[Cults3DData], dict[str, Any]] | None = None
 
 
@@ -72,6 +73,7 @@ SENSOR_DESCRIPTIONS: tuple[Cults3DSensorEntityDescription, ...] = (
     # Sales stats (own sales via myself query)
     Cults3DSensorEntityDescription(
         key=SENSOR_TOTAL_SALES_AMOUNT,
+        requires_sales=True,
         translation_key=SENSOR_TOTAL_SALES_AMOUNT,
         icon="mdi:currency-eur",
         native_unit_of_measurement=CURRENCY_EUR,
@@ -81,6 +83,7 @@ SENSOR_DESCRIPTIONS: tuple[Cults3DSensorEntityDescription, ...] = (
     ),
     Cults3DSensorEntityDescription(
         key=SENSOR_TOTAL_SALES_COUNT,
+        requires_sales=True,
         translation_key=SENSOR_TOTAL_SALES_COUNT,
         icon="mdi:cart",
         native_unit_of_measurement="sales",
@@ -89,6 +92,7 @@ SENSOR_DESCRIPTIONS: tuple[Cults3DSensorEntityDescription, ...] = (
     ),
     Cults3DSensorEntityDescription(
         key=SENSOR_MONTHLY_SALES_AMOUNT,
+        requires_sales=True,
         translation_key=SENSOR_MONTHLY_SALES_AMOUNT,
         icon="mdi:calendar-month",
         native_unit_of_measurement=CURRENCY_EUR,
@@ -98,6 +102,7 @@ SENSOR_DESCRIPTIONS: tuple[Cults3DSensorEntityDescription, ...] = (
     ),
     Cults3DSensorEntityDescription(
         key=SENSOR_MONTHLY_SALES_COUNT,
+        requires_sales=True,
         translation_key=SENSOR_MONTHLY_SALES_COUNT,
         icon="mdi:calendar-check",
         native_unit_of_measurement="sales",
@@ -192,8 +197,18 @@ class Cults3DSensor(CoordinatorEntity[Cults3DCoordinator], SensorEntity):
         }
 
     @property
+    def available(self) -> bool:
+        """A failed sales query leaves unrelated profile data usable."""
+        return super().available and (
+            not self.entity_description.requires_sales
+            or self.coordinator.data.sales_data_available
+        )
+
+    @property
     def native_value(self) -> Any:
         """Return the state of the sensor."""
+        if not self.available:
+            return None
         return self.entity_description.value_fn(self.coordinator.data)
 
     @property

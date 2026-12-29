@@ -14,10 +14,12 @@ A Home Assistant custom integration that connects to your [Cults3D](https://cult
 - **Creations Count** - Monitor your total number of 3D model uploads
 
 ### Sales & Earnings (Your Own Sales)
-- **Total Earnings** - Your all-time earnings from sales (EUR)
+- **Total Earnings** - Earnings from up to the 100 most recent sales (EUR)
 - **Total Sales** - Number of sales across all time
 - **Monthly Earnings** - Earnings from the last 30 days (EUR)
 - **Monthly Sales** - Number of sales in the last 30 days
+
+Only Total Sales uses the all-time count. Earnings and both monthly figures use the most recent 100 sales, so the monthly figures may be incomplete above 100 sales in 30 days. If the sales query fails, the four sales sensors become unavailable. A successful empty batch still reports zero.
 
 ### Featured Creations (Your Own)
 - **Latest Creation** - Your most recently published design
@@ -91,7 +93,7 @@ All data is fetched efficiently using GraphQL API calls per update cycle (defaul
 
 | Sensor | Description | Unit |
 |--------|-------------|------|
-| `sensor.cults3d_<username>_total_sales_amount` | All-time earnings | EUR |
+| `sensor.cults3d_<username>_total_sales_amount` | Earnings from up to 100 recent sales | EUR |
 | `sensor.cults3d_<username>_total_sales_count` | All-time number of sales | sales |
 | `sensor.cults3d_<username>_monthly_sales_amount` | Earnings in last 30 days | EUR |
 | `sensor.cults3d_<username>_monthly_sales_count` | Sales in last 30 days | sales |
